@@ -43,8 +43,22 @@ class HsCode
 	 * Return the HS code of a product, or an empty string.
 	 *
 	 * A variation uses its own code only when the shop turns the override on.
+	 *
+	 * The `bring_fraktguiden_hs_code` filter lets a shop read the code from its
+	 * own storage. It gets the code this plugin found, which can be empty, and
+	 * the product. Its result goes through digits() again.
 	 */
 	public static function for_product(WC_Product $product): string
+	{
+		$code = apply_filters('bring_fraktguiden_hs_code', self::stored($product), $product);
+
+		return self::digits($code);
+	}
+
+	/**
+	 * Return the code this plugin stores for a product, or an empty string.
+	 */
+	private static function stored(WC_Product $product): string
 	{
 		if ($product->is_type('variation')) {
 			$own = self::own_code($product);
@@ -55,7 +69,7 @@ class HsCode
 
 			$parent = wc_get_product($product->get_parent_id());
 
-			return $parent ? self::for_product($parent) : '';
+			return $parent ? self::stored($parent) : '';
 		}
 
 		$code = self::digits($product->get_meta(self::META));

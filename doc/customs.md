@@ -88,6 +88,20 @@ uses its own set only when the shop turns on the override checkbox. See
 [Posten Bring Checkout](posten-bring-checkout-nvit.md) for the attribute that
 this plugin reads as a fallback.
 
+A shop that keeps the HS code or the country of origin somewhere else uses a
+filter. Each filter gets the value this plugin found, which can be empty, and
+the product. The plugin cleans the result again, so a bad value is dropped.
+
+```php
+add_filter('bring_fraktguiden_hs_code', function ($code, $product) {
+	return $code ?: $product->get_meta('my_hs_code');
+}, 10, 2);
+
+add_filter('bring_fraktguiden_country_of_origin', function ($code, $product) {
+	return $code ?: $product->get_meta('my_origin');
+}, 10, 2);
+```
+
 WooCommerce has no native field for an HS code. It stores a line total without
 tax, so the VAT needs to be added back.
 

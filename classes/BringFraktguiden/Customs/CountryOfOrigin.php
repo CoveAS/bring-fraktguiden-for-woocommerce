@@ -36,8 +36,22 @@ class CountryOfOrigin
 	 * Return the country code of a product, or an empty string.
 	 *
 	 * A variation uses its own country only when the shop turns the override on.
+	 *
+	 * The `bring_fraktguiden_country_of_origin` filter lets a shop read the
+	 * country from its own storage. It gets the code this plugin found, which
+	 * can be empty, and the product. Its result goes through clean() again.
 	 */
 	public static function for_product(WC_Product $product): string
+	{
+		$code = apply_filters('bring_fraktguiden_country_of_origin', self::stored($product), $product);
+
+		return self::clean($code);
+	}
+
+	/**
+	 * Return the country this plugin stores for a product, or an empty string.
+	 */
+	private static function stored(WC_Product $product): string
 	{
 		if ($product->is_type('variation')) {
 			$own = self::own_code($product);
@@ -48,7 +62,7 @@ class CountryOfOrigin
 
 			$parent = wc_get_product($product->get_parent_id());
 
-			return $parent ? self::for_product($parent) : '';
+			return $parent ? self::stored($parent) : '';
 		}
 
 		return self::clean($product->get_meta(self::META));
