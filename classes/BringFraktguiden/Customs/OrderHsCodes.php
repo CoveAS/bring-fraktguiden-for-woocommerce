@@ -3,6 +3,7 @@
 namespace BringFraktguiden\Customs;
 
 use WC_Order;
+use WC_Product;
 
 /**
  * The HS codes of the products of one order.
@@ -38,11 +39,23 @@ class OrderHsCodes
 			$rows[$id] ??= [
 				'name'  => $owner->get_name(),
 				'image' => $owner->get_image('thumbnail'),
-				'code'  => (string) $owner->get_meta(HsCode::META),
+				'code'  => self::code($product, $owner),
 			];
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * Return the code a row shows.
+	 *
+	 * The row shows the code the booking sends, so a code from the parent, the
+	 * product attribute or the filter counts as filled in. A stored code that
+	 * customs cannot use stays visible, so the shop can correct it.
+	 */
+	private static function code(WC_Product $product, WC_Product $owner): string
+	{
+		return HsCode::for_product($product) ?: (string) $owner->get_meta(HsCode::META);
 	}
 
 	/**
